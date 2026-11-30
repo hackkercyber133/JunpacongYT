@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon notifikasi dicari lewat nama (string) oleh audio_service, jadi
+     penyusut resource release bisa menganggapnya tak terpakai dan
+     membuangnya. Itu membuat notifikasi pemutar tidak valid. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_music,@drawable/ic_shuffle,@drawable/ic_shuffle_on,@drawable/ic_heart,@drawable/ic_heart_on,@drawable/ic_prev,@drawable/ic_next,@drawable/ic_play,@drawable/ic_pause,@drawable/audio_service_*,@mipmap/ic_launcher" />
