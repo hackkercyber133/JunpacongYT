@@ -10,6 +10,7 @@ import 'appearance.dart';
 import 'audio_handler.dart';
 import 'cover_color.dart';
 import 'fx_stage.dart';
+import 'liquid_boost.dart';
 import 'lyrics_pane.dart';
 import 'lyrics_service.dart';
 import 'mv_slide.dart';
@@ -618,24 +619,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         size: 20,
                         weight: FontWeight.w700,
                         color: Colors.white)),
-                Slider(
+                const SizedBox(height: 16),
+                LiquidBoost(
                   value: value,
-                  min: 100,
-                  max: 200,
-                  divisions: 20,
-                  activeColor: appearance.accent,
+                  color: appearance.accent,
                   onChanged: apply,
                 ),
-                Wrap(spacing: 8, children: [
-                  for (final p in const [100, 125, 150, 175, 200])
-                    ChoiceChip(
-                      label: Text('$p%'),
-                      selected: value.round() == p,
-                      onSelected: (_) => apply(p.toDouble()),
-                    ),
-                ]),
                 const SizedBox(height: 10),
-                Text(
+                SizedBox(
+                  height: 40, // tetap, supaya panel tidak naik turun
+                  child: Text(
                   value > 150
                       ? 'Keras sekali. Jangan lama-lama pakai headset, bisa merusak pendengaran dan speaker.'
                       : 'Naikkan dulu volume HP sampai penuh, lalu tambah di sini.',
@@ -643,6 +636,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   style: appearance.text(
                       size: 13,
                       color: value > 150 ? Colors.orangeAccent : Colors.white70),
+                ),
                 ),
               ]),
             ),
