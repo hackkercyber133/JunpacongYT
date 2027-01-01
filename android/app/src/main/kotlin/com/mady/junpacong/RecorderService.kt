@@ -89,8 +89,8 @@ class RecorderService : Service() {
             val f = MediaFormat.createVideoFormat("video/avc", w, h).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT,
                     MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE, if (target == 1080) 8_000_000 else 5_000_000)
-                setInteger(MediaFormat.KEY_FRAME_RATE, 30)
+                setInteger(MediaFormat.KEY_BIT_RATE, if (target == 1080) 12_000_000 else 8_000_000)
+                setInteger(MediaFormat.KEY_FRAME_RATE, 60); setFloat("max-fps-to-encoder", 60f)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
                 setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
             }
