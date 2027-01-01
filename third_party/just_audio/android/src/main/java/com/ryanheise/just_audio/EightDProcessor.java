@@ -28,13 +28,14 @@ public class EightDProcessor extends BaseAudioProcessor {
 
     /** Menulis satu frame stereo, diperkuat kalau boost menyala. */
     private void write(ByteBuffer out, float l, float r, float step, float release) {
-        gain += (boost - gain) * step; // naik / turun halus, tanpa bunyi "klik"
+        float target = 1f + 3f * (boost - 1f); // 200% = 4x (+12 dB)
+        gain += (target - gain) * step; // naik / turun halus, tanpa bunyi "klik"
         float a = l * gain;
         float b = r * gain;
         // Limiter: puncak yang terlalu tinggi ditahan supaya tidak pecah.
         float peak = Math.max(Math.abs(a), Math.abs(b));
         env = peak > env ? peak : env + (peak - env) * release;
-        float limit = 1f + 0.6f * (gain - 1f);
+        float limit = 1f + 0.3f * Math.min(1f, gain - 1f);
         if (env > limit) {
             float k = limit / env;
             a *= k;
