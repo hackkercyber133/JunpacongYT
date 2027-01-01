@@ -29,6 +29,19 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.mady.junpacong/rec")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> startRec(result)
+                    "stop" -> {
+                        RecorderService.instance?.finish()
+                        stopService(Intent(this, RecorderService::class.java))
+                        result.success(RecorderService.lastPath)
+                        RecorderService.lastPath = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.mady.junpacong/fx")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -225,5 +238,36 @@ class MainActivity : AudioServiceActivity() {
             if (tryStart(i)) return true
         }
         return openAppDetails()
+    }
+
+    private var recResult: MethodChannel.Result? = null
+
+    private fun startRec(result: MethodChannel.Result) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            // Izin pertama kali: setelah diizinkan, tekan rekam sekali lagi.
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1005)
+            result.success(false)
+            return
+        }
+        recResult?.success(false)
+        recResult = result
+        val mgr = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+        startActivityForResult(mgr.createScreenCaptureIntent(), 1004)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 1004) return
+        val reply = recResult ?: return
+        recResult = null
+        if (resultCode != RESULT_OK || data == null) {
+            reply.success(false)
+            return
+        }
+        RecorderService.onStarted = { reply.success(it) }
+        val i = Intent(this, RecorderService::class.java)
+            .putExtra("code", resultCode).putExtra("data", data)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
     }
 }

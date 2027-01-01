@@ -15,6 +15,7 @@ import 'lyrics_pane.dart';
 import 'lyrics_service.dart';
 import 'mv_slide.dart';
 import 'queue_screen.dart';
+import 'screen_rec.dart';
 import 'song.dart';
 import 'song_menu.dart';
 import 'store.dart';
@@ -66,6 +67,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void dispose() {
     LyricsService.revision.removeListener(_onSourceChanged);
+    if (ScreenRec.on) ScreenRec.stop();
     _sub?.cancel();
     _pages.dispose();
     super.dispose();
@@ -109,7 +111,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    return Scaffold(
+    return PopScope(
+      canPop: !ScreenRec.on,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _stopRecord();
+      },
+      child: Scaffold(
       backgroundColor: Colors.black,
       body: StreamBuilder<MediaItem?>(
         stream: audioHandler.mediaItem,
@@ -138,6 +145,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ]);
         },
       ),
+    ),
     );
   }
 
@@ -673,11 +681,32 @@ class _PlayerScreenState extends State<PlayerScreen> {
           onTap: () => _share(item),
         ),
         _Tool(
+          icon: Icons.videocam_rounded,
+          onTap: _record,
+        ),
+        _Tool(
           icon: Icons.bedtime_outlined,
           onTap: _sleep,
         ),
       ]),
     );
+  }
+
+  Future<void> _record() async {
+    if (ScreenRec.on) return;
+    _snack('Tekan tombol kembali untuk berhenti merekam.');
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    await ScreenRec.start();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _stopRecord() async {
+    final msg = await ScreenRec.stop();
+    if (!mounted) return;
+    setState(() {});
+    _snack(msg);
   }
 
   void _toggleLyrics() {
